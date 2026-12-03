@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-03",
+  "range_tickers": [
+    "QQQ",
+    "GOOGL",
+    "NVDA"
+  ],
+  "sample_counts": {
+    "QQQ": 49,
+    "GOOGL": 49,
+    "NVDA": 49
+  },
+  "stock_rows": 390,
+  "transfer_bytes": 8124088,
+  "five_minute": {
+    "bars": 78,
+    "complete": 78
+  },
+  "cache_reuse": true,
+  "seconds": 30.373491700011073,
+  "options": "blocked: strict server-filter HTTP 501; no bulk fallback",
+  "regression_combined": {
+    "passed": 74,
+    "seconds": 213.03
+  }
+}

@@ -1,0 +1,6 @@
+.git
+.venv
+data
+work
+.env*
+cloud
