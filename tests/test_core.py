@@ -141,3 +141,23 @@ def test_mcp_readonly_registration(tmp_path):
     server=build_server(tmp_path);tools=asyncio.run(server.list_tools())
     assert {t.name for t in tools}=={'list_providers','check_data_coverage','get_dataset_sample','get_range_plan','get_historical_option_chain'}
     assert all('download' not in t.name for t in tools)
+
+
+def test_offline_cli_uses_only_local_history(tmp_path, monkeypatch, capsys):
+    import sys
+    from marketvault.cli import main
+    source=tmp_path/'daily.csv';daily_fixture().to_csv(source,index=False)
+    provenance=tmp_path/'provenance.json'
+    provenance.write_text(json.dumps({'source':'TEST FIXTURE','adjustment':'unknown'}))
+    def forbidden(*args,**kwargs):raise AssertionError('Offline planning attempted provider access')
+    monkeypatch.setattr('requests.sessions.Session.request',forbidden)
+    monkeypatch.setattr('rangeforge.market_data.MarketCache.get',forbidden)
+    args=['marketvault','--data-dir',str(tmp_path/'empty-store'),'plan-file','qqq','--file',str(source),'--provenance',str(provenance),'--session','2025-06-10','--as-of','2025-06-10T13:30:00Z']
+    monkeypatch.setattr(sys,'argv',args);main()
+    result=json.loads(capsys.readouterr().out)
+    assert result['symbol']=='QQQ' and result['history_end']=='2025-06-09'
+    assert result['provenance']['access']=='local_file_no_network'
+    assert MarketVault(tmp_path/'empty-store').load_plan(result['plan_id'])==result
+    provenance.write_text('{}')
+    with pytest.raises(SystemExit) as failure:main()
+    assert failure.value.code==1 and 'Provenance requires' in capsys.readouterr().err

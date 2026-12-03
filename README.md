@@ -21,6 +21,10 @@ marketvault --data-dir data/marketvault serve
 
 The installed `marketvault` command is inside your virtual environment's Scripts/bin directory. Activation is optional. Set `MARKETVAULT_DATA_DIR` to keep the same persistent archive across installations. No system-wide settings or administrator privileges are changed. Re-run Install to repair; do not copy virtual environments between folders.
 
+## Research without external APIs
+
+Use your existing daily CSV with `marketvault plan-file SYMBOL --file daily.csv --provenance provenance.json --session YYYY-MM-DD --as-of TIMESTAMP`. This path makes no provider calls; see [offline workflow and input schema](references/offline-research.md). Missing data remains an explicit error. The browser Research button still uses the configured provider; the offline path is currently CLI/SDK only.
+
 ## What the range means
 
 RangeForge uses the prior completed close and historical high/low excursions relative to the preceding close. The default sample matches the target weekday; fewer than 20 matching observations triggers a disclosed all-days fallback. The 80th-percentile excursions plus 0.15 ATR padding form a **data selection envelope**, not a statistically calibrated forecast or a trading signal. No current-day high/low or later candle enters a historical plan.
